@@ -1,11 +1,16 @@
 
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { periksaUrl } from "../services/scanService";
 
 function UrlInput() {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const inputUrl = url.trim();
@@ -37,7 +42,22 @@ function UrlInput() {
     }
 
     setError("");
-    alert(`URL diterima: ${parsedUrl.href}`);
+    setLoading(true);
+
+    try {
+      const data = await periksaUrl(parsedUrl.href);
+
+      navigate("/result", {
+        state: { hasil: data },
+      });
+
+    } catch (err) {
+      setError(
+        err.message || "Tidak dapat terhubung ke server."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -59,18 +79,31 @@ function UrlInput() {
           className="url-input"
           placeholder="Masukkan alamat website yang ingin diperiksa..."
           value={url}
+          disabled={loading}
           onChange={(e) => {
             setUrl(e.target.value);
             setError("");
           }}
         />
 
-        <button type="submit" className="search-button">
-          Periksa
+        <button
+          type="submit"
+          className="search-button"
+          disabled={loading}
+        >
+          {loading ? "Memeriksa..." : "Periksa"}
         </button>
       </form>
 
-      {error && <p className="error-message">{error}</p>}
+      {error && (
+        <p className="error-message">{error}</p>
+      )}
+
+      {loading && (
+        <div className="loading-message">
+          Sedang menganalisis alamat website...
+        </div>
+      )}
     </div>
   );
 }
