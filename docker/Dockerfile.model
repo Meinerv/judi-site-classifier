@@ -1,0 +1,22 @@
+FROM python:3.11-slim AS builder
+WORKDIR /build
+COPY model/service/requirements.txt ./
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir --only-binary=:all: -r requirements.txt
+
+FROM python:3.11-slim AS runtime
+ENV PATH="/opt/venv/bin:$PATH" \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    OMP_NUM_THREADS=1 \
+    LOG_LEVEL=info
+RUN groupadd --gid 10001 appuser \
+    && useradd --uid 10001 --gid appuser --no-create-home appuser
+WORKDIR /srv
+COPY --from=builder /opt/venv /opt/venv
+COPY model/service/main.py model/service/predictor.py model/service/schemas.py ./model/service/
+COPY model/artifacts/model_judol_rf.pkl ./model/artifacts/
+USER 10001:10001
+EXPOSE 8001
+CMD ["sh", "-c", "exec uvicorn model.service.main:app --host 0.0.0.0 --port 8001 --log-level \"$LOG_LEVEL\""]

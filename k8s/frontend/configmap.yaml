@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-config
+data:
+  BACKEND_SERVICE_NAME: backend-api
+  BACKEND_PORT: '8000'
+  CLUSTER_DOMAIN: cluster.local

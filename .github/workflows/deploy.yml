@@ -1,0 +1,38 @@
+name: Build and publish images
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Docker image tag
+        type: string
+        default: v1.0.0
+        required: true
+      publish:
+        description: Push images to GHCR
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set registry
+        run: printf 'REGISTRY=ghcr.io/%s\n' "${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+      - name: Build images
+        run: bash mlops/deploy.sh build
+      - name: Sign in to GHCR
+        if: inputs.publish
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Publish images
+        if: inputs.publish
+        run: bash mlops/deploy.sh push

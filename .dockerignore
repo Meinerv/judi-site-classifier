@@ -1,0 +1,21 @@
+.git
+.github
+.agents
+.codex
+.aws
+**/.env
+**/.env.*
+**/.npmrc
+**/.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/*.pyc
+**/*.pem
+**/*.key
+model/dataset
+model/src
+sistem operasi
+k8s
+mlops
+docs

@@ -1,0 +1,21 @@
+FROM node:20-alpine AS builder
+WORKDIR /build
+COPY app/frontend/package.json app/frontend/package-lock.json ./
+RUN npm ci
+COPY app/frontend/index.html app/frontend/vite.config.js ./
+COPY app/frontend/public/ ./public/
+COPY app/frontend/src/ ./src/
+ENV VITE_API_URL=/api
+RUN npm run build
+
+FROM nginx:alpine AS runtime
+ENV BACKEND_HOST=backend-api \
+    BACKEND_PORT=8000 \
+    NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
+RUN rm /etc/nginx/conf.d/default.conf \
+    && chown -R nginx:nginx /etc/nginx/conf.d /var/cache/nginx
+COPY docker/nginx.conf /etc/nginx/nginx.conf
+COPY docker/frontend.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=builder /build/dist/ /usr/share/nginx/html/
+USER 101:101
+EXPOSE 8080

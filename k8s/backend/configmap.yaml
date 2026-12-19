@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+data:
+  ML_SERVICE_URL: http://ml-model-service:8001
+  LOG_LEVEL: info

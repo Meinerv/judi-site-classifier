@@ -1,6 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from app.routes.scan import router as scan_router
+from app.services.model_client import ModelServiceError, check_model_ready
 
 app = FastAPI(
     title="JudiGuard API",
@@ -33,3 +34,12 @@ def health_check():
         "status": "healthy",
         "application": "JudiGuard"
     }
+
+
+@app.get("/ready")
+def readiness_check():
+    try:
+        check_model_ready()
+    except ModelServiceError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    return {"status": "ready", "application": "JudiGuard"}

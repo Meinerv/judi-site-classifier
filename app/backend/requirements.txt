@@ -1,6 +1,4 @@
-fastapi
-uvicorn[standard]
-pydantic
-pandas
-scikit-learn
-joblib
+# Dependensi API untuk pengembangan lokal dan image produksi.
+-r requirements-api.txt
+# Inferensi langsung untuk pengembangan lokal tanpa layanan model terpisah.
+-r ../../model/service/requirements.txt
